@@ -1,0 +1,39 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS Cliente (
+  CodigoCliente INTEGER PRIMARY KEY AUTOINCREMENT,
+  Nome TEXT NOT NULL CHECK (length(trim(Nome)) BETWEEN 1 AND 50),
+  RG INTEGER NOT NULL UNIQUE CHECK (RG BETWEEN 1 AND 9999999999),
+  Telefone TEXT NOT NULL CHECK (length(Telefone) BETWEEN 10 AND 14)
+);
+
+CREATE TABLE IF NOT EXISTS Produto (
+  CodigoProduto INTEGER PRIMARY KEY AUTOINCREMENT,
+  NomeProduto TEXT NOT NULL CHECK (length(trim(NomeProduto)) BETWEEN 1 AND 50),
+  Tipo TEXT NOT NULL CHECK (length(trim(Tipo)) BETWEEN 1 AND 50),
+  Preco INTEGER NOT NULL CHECK (Preco > 0),
+  QtdEstoque INTEGER NOT NULL CHECK (QtdEstoque >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS Compra (
+  CodigoCompra INTEGER PRIMARY KEY AUTOINCREMENT,
+  DataCompra TEXT NOT NULL CHECK (length(DataCompra) = 10),
+  ValorTotal INTEGER NOT NULL DEFAULT 0 CHECK (ValorTotal >= 0),
+  CodigoCliente INTEGER NOT NULL,
+  FOREIGN KEY (CodigoCliente) REFERENCES Cliente(CodigoCliente) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS ItemCompra (
+  CodigoItem INTEGER PRIMARY KEY AUTOINCREMENT,
+  CodigoProduto INTEGER NOT NULL,
+  CodigoCompra INTEGER NOT NULL,
+  Quantidade INTEGER NOT NULL CHECK (Quantidade > 0),
+  ValorParcial INTEGER NOT NULL CHECK (ValorParcial >= 0),
+  FOREIGN KEY (CodigoProduto) REFERENCES Produto(CodigoProduto) ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (CodigoCompra) REFERENCES Compra(CodigoCompra) ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE (CodigoCompra, CodigoProduto)
+);
+
+CREATE INDEX IF NOT EXISTS IDX_Compra_Cliente ON Compra(CodigoCliente);
+CREATE INDEX IF NOT EXISTS IDX_ItemCompra_Produto ON ItemCompra(CodigoProduto);
+CREATE INDEX IF NOT EXISTS IDX_ItemCompra_Compra ON ItemCompra(CodigoCompra);
